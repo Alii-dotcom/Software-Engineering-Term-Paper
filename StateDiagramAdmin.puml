@@ -1,0 +1,64 @@
+@startuml AdminOrderStateDiagram
+skinparam theme plain
+skinparam roundcorner 10
+skinparam state {
+  BackgroundColor #f8f9fa
+  BorderColor #01579B
+  BackgroundColor<<Suspended>> #ffebee
+  BorderColor<<Suspended>> #c62828
+  BackgroundColor<<Logic>> #e3f2fd
+}
+
+state "Order Lifecycle Management" as Lifecycle {
+[*] --> PLACED : saveOrder()
+
+state PLACED {
+  [*] --> Reserved : reserveItems()
+  Reserved : **Materials committed**
+  Reserved : **Logic:** Items reserved even if order is blocked
+}
+
+state "Solvency Analysis" as check <<choice>>
+PLACED --> check : runSolvencyCheck()
+
+' Automatic block if insolvent or over credit limit
+check --> SUSPENDED : evaluateSolvency() [S == 0 || currDebt > fidoX]
+check --> CONFIRMED : evaluateSolvency() [S != 0 && currDebt <= fidoX]
+
+
+state SUSPENDED <<Suspended>> {
+  state "Blacklist Queue" as queue
+  queue : **Admin View:** Full Blacklist Access
+  queue : **User View:** Row highlighted in red and\n personal "Blacklist Queue"
+  queue : **Stock:** Committed
+}
+
+' Transition 1: Admin Intervention
+SUSPENDED --> CONFIRMED : adminOverride()
+note on link
+  **Action:** notifyUser(orderID)
+  Admin clears the block manually.
+end note
+
+' Transition 2: User Action (Advance Payment)
+SUSPENDED --> CONFIRMED : advancePaymentRegistered()
+note on link
+  User allows the order to proceed
+  by clearing the current transaction.
+end note
+
+' Transition 3: System Automated Recovery
+SUSPENDED --> CONFIRMED : debtRecovered()
+note on link
+  **Trigger:** currDebt <= fidoX
+  **Action:** Auto-unlock & notifyUser()
+end note
+
+state CONFIRMED <<Logic>> {
+  CONFIRMED : **Status:** APPROVED_FOR_SHIPPING
+  CONFIRMED : Triggers logistics notifications.
+}
+
+CONFIRMED --> [*] : closeOrder()
+}
+@enduml

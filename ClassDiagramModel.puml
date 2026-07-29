@@ -1,0 +1,175 @@
+@startuml Tesina
+skinparam roundcorner 10
+skinparam shadowing true
+skinparam classAttributeIconSize 0
+skinparam nodesep 70
+skinparam ranksep 60
+
+' Theme Colors
+skinparam class {
+    BackgroundColor #f8f9fa
+    BorderColor #01579B
+    ArrowColor #01579B
+}
+
+' --- OBSERVER PATTERN ---
+interface OrderObserver <<Interface>> {
+    + update(order: Order, bill: Bill) : void
+}
+
+' --- CLASSES ---
+
+class User {
+  - userId : String
+  - username : String
+  - role : RoleEnum
+  + addNewClient(Client) : boolean
+  + addNewProduct(Product, lvl : int) : boolean
+  + editClient(id : String) : void
+  + sendOrder(Order) : void
+  + editProduct(Product, lvl : int) : boolean
+  + removeProduct(Product, lvl : int) : boolean
+}
+
+enum RoleEnum <<Enum>> {
+  ADMIN
+  WM
+  STAFF
+}
+
+class Client {
+  - codC : String
+  - name : String
+  - surname : String
+  - pIVA : String
+  - paymentPreference : PMethod
+  - fidoX : double
+  - currDebt : double
+  - isBlacklisted : boolean
+  + checkSolvency() : boolean
+  + updateDebt(amount : double) : void
+}
+
+enum PMethod <<Enum>> {
+  30_60_90
+  ADVANCE_PAYMENT
+  OTHER
+}
+
+class Product {
+  - codP : String
+  - name : String
+  - price : double
+  - weight : double
+  - qtyInStock : int
+  - status : ProdStatus
+  + isAvailable() : boolean
+  + updateStock(qty : int) : void
+}
+
+enum ProdStatus <<Enum>> {
+  INSTOCK
+  LOWSTOCK
+  OUTOFSTOCK
+  DISCONTINUED
+}
+
+class Order {
+  - orderId : String
+  - date : Date
+  - isUrgent : boolean
+  - zone : ShippingZone
+  - paymentUsed : PMethod
+  - priorityS : double
+  - totPrice : double
+  - totWeight : double
+  - observers : List<OrderObserver>
+  + attach(obs : OrderObserver) : void
+  + detach(obs : OrderObserver) : void
+  - notifyObservers() : void
+  + calculateS(k : double, u : double) : void
+  + getShippingDate() : Date
+  + generateBill() : Bill
+  + sendConfirmationEmail() : void
+}
+
+enum ShippingZone <<Enum>> {
+  IT
+  UE
+  EXTRA
+}
+
+class OrderLine {
+  - quantity : int
+  - priceAtOrder : double
+  - subtotal : double
+  + calcSubtotal() : void
+  + calcNewProdAvailability(): int
+  + getPriceAtOrder() : double
+}
+
+class Bill {
+  - billNumber : String
+  - date : Date
+  - taxAmount : double
+  + calculateTotalWithTax() : double
+  + sendBilltoClient() : void
+}
+
+' --- RELATIONSHIPS & ENUM LINKS ---
+
+User .. RoleEnum
+Client .. PMethod
+Product .. ProdStatus
+Order .. ShippingZone
+
+' Relationships: Client saves owner User, Order saves sale User and Client
+Client "*" --> "1" User : managed by >
+Order "*" --> "1" User : sold by >
+Order "*" --> "1" Client : belongs to >
+
+note as N1
+  **Arrow Direction Logic:**
+  Arrows point from the class that holds 
+  the reference to the referenced class.
+  
+  - Client stores its owner User
+  - Order stores the User who made the sale
+    (can be different from Client's owner)
+  - Order stores the Client
+end note
+
+' Order composition with OrderLine
+Order "1" *--> "1..*" OrderLine : contains >
+OrderLine "*" --> "1" Product : refers to >
+
+' Bill relationships
+Bill "1" --> "1" Order : references >
+
+' Observer pattern relationships
+Order o--> "*" OrderObserver : notifies >
+
+' --- NOTES ---
+note right of Client
+  **UI Note:** If isBlacklisted == true
+  -> Row Color = #FF0000 (Red)
+end note
+
+note right of Order
+  **Logic S:**
+  S = (1 + K * U)
+  If Blacklist -> S = 0
+  
+  **Observer Notification:**
+  notifyObservers() is called
+  automatically after generateBill()
+end note
+
+note left of OrderObserver
+  **Observer Pattern:**
+  Concrete classes will implement
+  this to automatically send emails
+  when Order changes state.
+end note
+
+@enduml

@@ -1,0 +1,87 @@
+@startuml SequenceOrderSolvency
+autonumber
+skinparam Style strictuml
+skinparam sequence {
+    ParticipantBackgroundColor #f8f9fa
+    ParticipantBorderColor #01579B
+}
+
+actor "User" as U
+participant "OrderView" as UI
+participant "OrderController" as CTRL
+participant "WarehouseManager" as WM
+participant "ClientModel" as CLIENT
+database "ProductRepository" as DB_PROD
+database "OrderRepository" as DB_ORD
+
+== Order Creation Flow ==
+
+U -> UI : Input Data & Click "Send"
+note right: Flag the user if item is discontinued
+UI -> CTRL : processOrderRequest(data)
+activate CTRL
+
+' --- STOCK VERIFICATION ---
+CTRL -> WM : checkProductAvailability(items)
+activate WM
+WM -> DB_PROD : fetchProductData()
+activate DB_PROD
+DB_PROD --> WM : productStatus (INSTOCK / LOWSTOCK / OUTOFSTOCK)
+deactivate DB_PROD
+
+' Logic: Available if INSTOCK or LOWSTOCK
+alt #fff3e0 [Case: OUTOFSTOCK]
+    WM --> CTRL : status: UNAVAILABLE
+    deactivate WM
+    CTRL -> DB_ORD : saveOrder(status: MANUAL_REVIEW)
+    activate DB_ORD
+    DB_ORD --> CTRL : saved
+    deactivate DB_ORD
+    CTRL --> UI : showStatus("MANUAL_REVIEW: Added to Special Orders List")
+    UI --> U : Alert: Stock Issue
+
+else #e3f2fd [Case: AVAILABLE (InStock or LowStock)]
+    WM --> CTRL : status: AVAILABLE
+    deactivate WM
+
+    ' --- SOLVENCY CHECK ---
+    CTRL -> CLIENT : checkSolvency(clientId)
+    activate CLIENT
+    CLIENT -> CLIENT : calculateS()
+    note right: S = (1 + K * U)
+    CLIENT --> CTRL : solvencyResult
+    deactivate CLIENT
+
+    alt #ffebee [Case: Insolvent OR FIDO X Exceeded]
+        CTRL -> DB_ORD : saveOrder(status: SUSPENDED)
+        activate DB_ORD
+        DB_ORD --> CTRL : saved
+        deactivate DB_ORD
+        CTRL --> UI : showStatus("SUSPENDED: Solvency Alert")
+        UI --> U : Alert: Row highlighted in red
+
+    else #e8f5e9 [Case: Solvent & Within FIDO X]
+        CTRL -> DB_ORD : saveOrder(status: CONFIRMED)
+        activate DB_ORD
+        DB_ORD --> CTRL : saved
+        deactivate DB_ORD
+
+        ' --- POST-CONFIRMATION STOCK RECALCULATION ---
+        CTRL -> WM : updateInventoryLevels(orderItems)
+        activate WM
+        WM -> DB_PROD : updateQtyInStock()
+        activate DB_PROD
+        DB_PROD --> WM : stockUpdated
+        deactivate DB_PROD
+        WM -> WM : recalculateAvailabilityStatus()
+        note right: May trigger status change to LOWSTOCK
+        WM --> CTRL : recalculationComplete
+        deactivate WM
+
+        CTRL --> UI : showStatus("CONFIRMED: Ready for Shipping")
+        UI --> U : Notification: Order Confirmed
+    end
+end
+
+deactivate CTRL
+@enduml

@@ -1,0 +1,68 @@
+@startuml OrderProcessing
+skinparam roundcorner 10
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #01579B
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #01579B
+skinparam NoteBackgroundColor #FFF9C4
+skinparam NoteBorderColor #FBC02D
+
+' colori di sfondo delle singole swimlanes
+|#FFFFFF|User|
+|#E3F2FD|Order| 
+|#FFF3E0|Observer|
+
+|User|
+start
+:Select Client;
+:Create Order;
+note right: User can write internal notes
+
+|Order|
+:Check Solvency;
+
+if (Blacklisted or FIDO exceeded?) then (yes)
+  :Set Priority S = 0;
+  |User|
+  #FFCDD2:Alert: Red highlight;
+  |Order|
+else (no)
+  :Calculate Priority S;
+  note right: S = (1 + K * U)
+endif
+
+' Entrambi i percorsi convergono qui
+:Check Stock;
+:Calculate Expected Shipping Date;
+:Save Order;
+
+|User|
+:Wait for Client Feedback;
+note right: Order is accepted with the Silent consent rule.\nWe wait a feedback only in cases of annulment.
+
+|Order|
+if (Client requests cancellation or modification?) then (yes)
+  :Set Status: MANUAL_REVIEW;
+  
+  |User|
+  :Handle order manually;
+  note right: Add to Special Orders List
+else (no)
+  |Order|
+  :Set Status: CONFIRMED;
+  :notifyObservers();
+  
+  fork
+    |Observer|
+    :ClientEmailNotifier.update();
+    :Send Confirmation Email;
+    note right: In confirmation email we will\nput also the expected date.
+  fork again
+    |Observer|
+    :LogisticsNotifier.update();
+    :Notify Transporter;
+  end fork
+endif
+
+stop
+@enduml

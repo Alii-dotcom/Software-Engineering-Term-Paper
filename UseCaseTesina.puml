@@ -1,0 +1,79 @@
+@startuml
+' Layout e Stile
+left to right direction
+skinparam packageStyle rectangle
+skinparam roundcorner 8
+skinparam shadowing false
+skinparam dpi 150
+
+' Definizione Attori con colori personalizzati
+actor Staff #f8f9fa
+actor User #e3f2fd
+actor "Warehouse Manager" as WM #f1f8e9
+actor Admin #fff3e0
+
+' Forzo l'allineamento verticale degli attori sulla sinistra
+Staff -[hidden]down- User
+User -[hidden]down- WM
+WM -[hidden]down- Admin
+
+' Gerarchia a diamante
+Staff <|-- User
+Staff <|-- WM
+User <|-- Admin
+WM <|-- Admin
+
+rectangle "Software Gestionale ERP" {
+
+  ' Area Comune (Staff)
+  package "Basic Services" #f8f9fa {
+    (Login/Logout) as UC_Login
+    (View Personal Profile) as UC_Profile
+    (View Product List) as UC_ProdList
+    (View Client List) as UC_ClientList
+
+    ' NOTA POSIZIONATA A DESTRA E VICINA
+    note right of UC_ClientList : If in Blacklist\nred highlight
+  }
+
+  ' Area Vendite (User)
+  package "Sales Management" #e3f2fd {
+    (Placing orders) as UC_Orders
+    (Flag Urgency) as UC_Urgent
+    (Client Research) as UC_SearchC
+
+    UC_Urgent .> UC_Orders : <<extend>>
+  }
+
+  ' Area Magazzino (WM)
+  package "Logistics" #f1f8e9 {
+    (Add new Product) as UC_AddP
+    (Remove Product) as UC_RemP
+    (Edit Product) as UC_EditP
+  }
+
+  ' Area Strategica (Admin)
+  package "Administration" #fff3e0 {
+    (Formula Management "S") as UC_Formula
+    (FIDO Management "X") as UC_Fido
+    (Manual Blacklist Editing) as UC_Blacklist
+  }
+
+  ' Associazioni compatte
+  Staff -- UC_Login
+  Staff -- UC_Profile
+  Staff -- UC_ProdList
+  Staff -- UC_ClientList
+
+  User -- UC_Orders
+  User -- UC_SearchC
+
+  WM -- UC_AddP
+  WM -- UC_RemP
+  WM -- UC_EditP
+
+  Admin -- UC_Formula
+  Admin -- UC_Fido
+  Admin -- UC_Blacklist
+}
+@enduml

@@ -1,0 +1,74 @@
+@startuml SequenceEditProduct
+skinparam theme plain
+skinparam sequenceMessageAlign center
+
+actor "Warehouse Manager" as WM #f1f8e9
+participant "ProductView (JavaFX UI)" as UI #f8f9fa
+participant "InventoryController" as CTRL #e3f2fd
+database "ProductRepository" as JSON #fff3e0
+
+== Scenario 1: Edit Product ==
+
+WM -> UI : Select product & click "Edit"
+activate UI
+UI -> CTRL : updateProduct(id, newPrice, newQty)
+activate CTRL
+
+CTRL -> CTRL : checkPermissions()
+note right: Verify WM role
+
+alt permissions == OK
+    CTRL -> CTRL : validateInput()
+    note right: Price >= 0 and qty is numeric
+
+    alt input == VALID
+        CTRL -> JSON : saveChanges(id, data)
+        activate JSON
+        JSON --> CTRL : confirmed
+        deactivate JSON
+
+        CTRL -> UI : refreshTable()
+        CTRL --> UI : showSuccessAlert()
+        UI --> WM : **Success Alert Displayed**
+    else input == INVALID
+        CTRL --> UI : showValidationError()
+        UI --> WM : **Validation Error Displayed**
+    end
+else permissions == DENIED
+    CTRL --> UI : showUnauthorizedError()
+    UI --> WM : **Error Alert Displayed**
+end
+deactivate CTRL
+deactivate UI
+
+|||
+
+== Scenario 2: Delete Product ==
+
+WM -> UI : Select product & click "Delete"
+activate UI
+UI -> WM : **Show Confirmation Dialog**
+WM -> UI : Confirm Deletion
+
+UI -> CTRL : deleteProduct(id)
+activate CTRL
+
+CTRL -> CTRL : checkPermissions()
+
+alt permissions == OK
+    CTRL -> JSON : removeRecord(id)
+    activate JSON
+    JSON --> CTRL : removalConfirmed
+    deactivate JSON
+
+    CTRL -> UI : refreshTable()
+    CTRL --> UI : showDeletedAlert()
+    UI --> WM : **Product Disappears & Confirmation Shown**
+else permissions == DENIED
+    CTRL --> UI : showSecurityError()
+    UI --> WM : **Access Denied Alert Displayed**
+end
+
+deactivate CTRL
+deactivate UI
+@enduml

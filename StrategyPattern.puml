@@ -1,0 +1,81 @@
+@startuml StrategyPattern
+skinparam roundcorner 10
+skinparam shadowing true
+skinparam classAttributeIconSize 0
+skinparam nodesep 70
+skinparam ranksep 60
+
+' Theme Colors
+skinparam class {
+    BackgroundColor #f8f9fa
+    BorderColor #01579B
+    ArrowColor #01579B
+}
+
+' --- STRATEGY PATTERN (GoF) ---
+
+interface PriorityStrategy <<Interface>> {
+    + calculateS(k: double, isUrgent: boolean) : double
+}
+
+class StandardPriorityStrategy {
+    + calculateS(k: double, isUrgent: boolean) : double
+}
+
+class BlacklistedPriorityStrategy {
+    + calculateS(k: double, isUrgent: boolean) : double
+}
+
+' --- CONTEXT ---
+
+class Order {
+    - orderId : String
+    - isUrgent : boolean
+    - priorityS : double
+    - priorityStrategy : PriorityStrategy
+    
+    + setPriorityStrategy(strategy: PriorityStrategy) : void
+    + calculatePriority(k: double) : void
+}
+
+' --- RELAZIONI ---
+
+PriorityStrategy <|.. StandardPriorityStrategy : implements
+PriorityStrategy <|.. BlacklistedPriorityStrategy : implements
+
+Order o--> "1" PriorityStrategy : uses >
+
+' --- NOTE ---
+
+note left of PriorityStrategy
+  **Strategy Interface:**
+  Defines the contract for
+  calculating the priority score S.
+end note
+
+note bottom of StandardPriorityStrategy
+  **Concrete Strategy A:**
+  Returns: 1 + K * U
+  (U = 1 if isUrgent, otherwise 0)
+end note
+
+note bottom of BlacklistedPriorityStrategy
+  **Concrete Strategy B:**
+  Returns always 0.
+end note
+
+note right of Order
+  **Context:**
+  Delegates the priority calculation
+  to the current strategy object.
+
+  **Runtime Change:**
+  setPriorityStrategy() can switch
+  the strategy at runtime.
+
+  **calculatePriority():**
+  priorityS = priorityStrategy
+      .calculateS(k, isUrgent)
+end note
+
+@enduml

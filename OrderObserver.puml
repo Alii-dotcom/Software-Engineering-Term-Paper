@@ -1,0 +1,67 @@
+@startuml ObserverPattern
+skinparam roundcorner 10
+skinparam shadowing true
+skinparam classAttributeIconSize 0
+skinparam nodesep 60
+skinparam ranksep 60
+
+' Theme Colors
+skinparam class {
+    BackgroundColor #f8f9fa
+    BorderColor #01579B
+    ArrowColor #01579B
+}
+
+' --- INTERFACCE BASE DEL PATTERN (GoF) ---
+
+interface Subject <<Interface>> {
+    + registerObserver(o: Observer) : void
+    + removeObserver(o: Observer) : void
+    + notifyObservers() : void
+}
+
+interface Observer <<Interface>> {
+    + update(order: Order) : void
+}
+
+' --- IMPLEMENTAZIONI CONCRETE ---
+
+class Order {
+    - observers : List<Observer>
+    - orderId : String
+    - status : String
+    + registerObserver(o: Observer) : void
+    + removeObserver(o: Observer) : void
+    + notifyObservers() : void
+    + setStatus(newStatus: String) : void
+}
+
+class ClientEmailNotifier {
+    + update(order: Order) : void
+}
+
+class LogisticsNotifier {
+    + update(order: Order) : void
+}
+
+' --- RELAZIONI ---
+
+' Order implements Subject interface
+Subject <|.. Order : implements
+
+' Concrete observers implement Observer interface
+Observer <|.. ClientEmailNotifier : implements
+Observer <|.. LogisticsNotifier : implements
+
+' Subject maintains list of Observers (core pattern relationship)
+Order o--> "*" Observer : notifies >
+
+' --- NOTE ---
+
+note right of Subject
+  **GoF Observer Pattern:**
+  Subject maintains list of observers
+  and notifies them of state changes.
+end note
+
+@enduml
