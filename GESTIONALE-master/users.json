@@ -1,0 +1,26 @@
+{
+  "aliceme": {
+    "name": "Alice",
+    "surname": "Menozzi",
+    "username": "aliceme",
+    "passwordHash": "pbkdf2$120000$xG/vQKxkKRPefWSxpwynBA\u003d\u003d$NuCftnE7sWU1dBhgsEchwSOV5Zn1VoU34w4q62rGf/g\u003d",
+    "email": "alicemenozzi@azienda.com",
+    "role": "SALES_OPERATOR"
+  },
+  "manuelame": {
+    "name": "Manuela",
+    "surname": "Menozzi",
+    "username": "manuelame",
+    "passwordHash": "pbkdf2$120000$rlvUA6cNsc9bdejd7uXGoA\u003d\u003d$6kpFqWfsKn4Jh8ydPrFmqkijIR+1PXNBnsh/2X/R6Ms\u003d",
+    "email": "manuelamenozzi@azienda.com",
+    "role": "WAREHOUSE_MANAGER"
+  },
+  "giuseppeve": {
+    "name": "Giuseppe",
+    "surname": "Verdi",
+    "username": "giuseppeve",
+    "passwordHash": "pbkdf2$120000$M2/Vw8izv2qTSwv5Wzqf5A\u003d\u003d$oxy9TbK67AfeBfzRwMFFagMsXFRnvnalgxDGnbBZRN0\u003d",
+    "email": "giuseppeverdi@azienda.com",
+    "role": "ADMIN"
+  }
+}
