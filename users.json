@@ -3,7 +3,7 @@
     "name": "Alice",
     "surname": "Menozzi",
     "username": "aliceme",
-    "passwordHash": "pbkdf2$120000$3pu3+dSB/jI6XVrtfhCcRg\u003d\u003d$XWmaminRjAIptsrqTC+njaiqptvfO26nvUjMgUNnGvU\u003d",
+    "passwordHash": "pbkdf2$120000$OwKSXJ8f0DFB067duxuJRQ\u003d\u003d$lbebbh1pBGqvONdVKD0SKqsxpZ1zRJIi1RqG+0zbShQ\u003d",
     "email": "alicemenozzi@azienda.com",
     "role": "SALES_OPERATOR"
   },
@@ -11,7 +11,7 @@
     "name": "Manuela",
     "surname": "Menozzi",
     "username": "manuelame",
-    "passwordHash": "pbkdf2$120000$fYBN7JKWGvJ9vHsZF6ItsA\u003d\u003d$xqhPzCbyfThcVIO+/bYaFX04/ZkTGYZX0bLbQa2+q54\u003d",
+    "passwordHash": "pbkdf2$120000$mzopGWcptClq6zyvuJiTEw\u003d\u003d$jtEcYEIuWUGJKiWE7dbnwpwdAcu74OtVLGpRqGeaxKw\u003d",
     "email": "manuelamenozzi@azienda.com",
     "role": "WAREHOUSE_MANAGER"
   },
@@ -19,7 +19,7 @@
     "name": "Giuseppe",
     "surname": "Verdi",
     "username": "giuseppeve",
-    "passwordHash": "pbkdf2$120000$Z5lkqv9DqTRlYQFy+jFYtA\u003d\u003d$m3SKNjYVlSTSdtuFnV+wMoX6dVVxTaCL1zt2aFyAyMs\u003d",
+    "passwordHash": "pbkdf2$120000$O5pDRFMiaHXZAA7duIA6QA\u003d\u003d$wBmOpesT0xYVrieMz6INljkEMpGZqyVeN+E9YzHJiyQ\u003d",
     "email": "giuseppeverdi@azienda.com",
     "role": "ADMIN"
   }

@@ -1,0 +1,25 @@
+{
+  "O1000": {
+    "orderId": "O1000",
+    "seq": 1000,
+    "createdAt": "2026-12-08T10:05:22.345955300",
+    "clientCode": "C1001",
+    "username": "giuseppeve",
+    "urgent": false,
+    "zone": "EU",
+    "paymentUsed": "THIRTY_SIXTY_NINETY",
+    "priorityS": 1.0,
+    "status": "CONFIRMED",
+    "shippingDate": "2026-12-11",
+    "notes": "",
+    "lines": [
+      {
+        "productCode": "1",
+        "productName": "Prod1",
+        "unitPrice": 10.0,
+        "unitWeight": 1.0,
+        "quantity": 50
+      }
+    ]
+  }
+}

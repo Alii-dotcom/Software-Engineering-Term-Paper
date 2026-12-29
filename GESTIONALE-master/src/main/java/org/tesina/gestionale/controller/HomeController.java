@@ -22,6 +22,9 @@ public class HomeController {
         boolean sales = user.getRole().canPlaceOrders();
         tileSales.setVisible(sales);
         tileSales.setManaged(sales);
+        boolean admin = user.getRole().canAdminister();
+        tileUsers.setVisible(admin);
+        tileUsers.setManaged(admin);
     }
 
     @FXML

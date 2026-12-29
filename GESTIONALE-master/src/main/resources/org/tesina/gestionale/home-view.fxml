@@ -41,7 +41,7 @@
                         </VBox>
                     </graphic>
                 </Button>
-                <Button styleClass="tile" prefWidth="260" prefHeight="110" onAction="#goToSales">
+                <Button fx:id="tileSales" styleClass="tile" prefWidth="260" prefHeight="110" onAction="#goToSales">
                     <graphic>
                         <VBox spacing="4">
                             <children>
@@ -71,7 +71,7 @@
                         </VBox>
                     </graphic>
                 </Button>
-                <Button fx:id="tileSales" styleClass="tile" prefWidth="260" prefHeight="110" onAction="#goToSales">
+                <Button fx:id="tileUsers" styleClass="tile" prefWidth="260" prefHeight="110" onAction="#goToUsers">
                     <graphic>
                         <VBox spacing="4">
                             <children>
